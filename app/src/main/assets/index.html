@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d12;color:white;font-family:Arial;overflow:hidden}
+#game{height:100dvh;width:100vw;background:radial-gradient(ellipse,#39434a,#111820 65%,#030507);position:relative;overflow:hidden}
+.wall{position:absolute;top:0;height:100%;width:50%;background:linear-gradient(90deg,#101820,#34414a,#151d25)}
+.left{left:0;clip-path:polygon(0 0,100% 22%,100% 78%,0 100%)}
+.right{right:0;clip-path:polygon(0 22%,100% 0,100% 100%,0 78%)}
+#floor{position:absolute;left:20%;right:20%;bottom:-10%;height:55%;background:repeating-linear-gradient(0deg,#263039 0 2px,#151d24 2px 48px);transform:perspective(250px) rotateX(42deg)}
+#door{position:absolute;left:41%;top:24%;width:18%;height:53%;background:#26333b;border:5px solid #65717a}
+#hud{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between}
+#message{position:absolute;top:16%;width:100%;text-align:center}
+#controls{position:absolute;bottom:20px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:end}
+button{background:#172630dd;color:white;border:1px solid #899ba8;padding:13px;border-radius:12px;margin:4px}
+#pad{width:110px;height:110px;border:2px solid #aaa8;border-radius:50%;background:#26374499}
+#start{position:absolute;inset:0;background:#05090ef5;display:grid;place-content:center;text-align:center}
+</style>
+</head>
+<body>
+<div id="game">
+<div class="wall left"></div><div class="wall right"></div>
+<div id="floor"></div><div id="door"></div>
+<div id="hud"><b>NIGHT SHIFT</b><span id="battery">Батарея: 100%</span></div>
+<div id="message">Найди ключ-карту</div>
+<div id="controls">
+<div id="pad"></div>
+<div>
+<button onclick="turn(-15)">↶</button>
+<button onclick="turn(15)">↷</button><br>
+<button onclick="night()">Ночное видение</button>
+<button onclick="interact()">Действие</button>
+</div>
+</div>
+<div id="start">
+<h1>NIGHT SHIFT</h1>
+<p>Заброшенная больница</p>
+<button onclick="begin()">НАЧАТЬ</button>
+</div>
+</div>
+<script>
+let angle=0,card=false,battery=100,nv=false;
+function begin(){document.getElementById('start').style.display='none';}
+function turn(n){angle+=n;document.getElementById('game').style.transform='perspective(900px) rotateY('+angle+'deg)';}
+function night(){
+nv=!nv;
+document.getElementById('game').style.filter=nv?'brightness(1.5) hue-rotate(90deg)':'none';
+}
+function interact(){
+if(!card){card=true;document.getElementById('message').textContent='Ты нашёл ключ-карту! Открой дверь.';}
+else document.getElementById('message').textContent='Выход открыт! Конец прототипа.';
+}
+let sx=0;
+document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>30)turn(-dx*.15)},{passive:true});
+setInterval(()=>{if(nv&&battery>0){battery--;document.getElementById('battery').textContent='Батарея: '+battery+'%';if(!battery)night();}},1500);
+</script>
+</body>
+</html>
